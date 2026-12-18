@@ -6,6 +6,9 @@ on:
     paths:
       - 'kubix-pnx/src/**'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,3 +43,18 @@ jobs:
         with:
           name: kubix-pnx-plugins
           path: out/*.jar
+
+      - name: Commit built jars to kubix-pnx/dist
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p kubix-pnx/dist
+          cp out/*.jar kubix-pnx/dist/
+          git add kubix-pnx/dist
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "build: обновлены jar из сборки [skip ci]"
+            git push
+          fi
