@@ -1,0 +1,14 @@
+name: KubixPoints
+main: ru.kubixmc.kubixpoints.KubixPoints
+version: "1.0.0"
+api: ["3.0.6"]
+description: Донат-валюта сервера Kubix — Осколки
+commands:
+  kubixpoints:
+    description: Управление Осколками (баланс, выдача, списание)
+    usage: "/kubixpoints <give|take|set|balance> <ник> [кол-во]"
+    aliases: [kp]
+permissions:
+  kubixpoints.admin:
+    description: Выдача и списание Осколков
+    default: op

@@ -1,0 +1,42 @@
+name: build-pnx-plugins
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'kubix-pnx/src/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Download PowerNukkitX jar (API)
+        run: curl -fsSL -o powernukkitx.jar https://github.com/gulp-tech/PowerNukkitX2/raw/main/powernukkitx.jar
+
+      - name: Compile plugins
+        run: |
+          set -e
+          mkdir -p out
+          for d in kubix-pnx/src/*/; do
+            name=$(basename "$d")
+            echo "== building $name =="
+            rm -rf build && mkdir build
+            javac -encoding UTF-8 -cp powernukkitx.jar -d build $(find "$d" -name '*.java')
+            if [ -f "$d/plugin.yml" ]; then cp "$d/plugin.yml" build/; fi
+            if [ -f "$d/config.yml" ]; then cp "$d/config.yml" build/; fi
+            jar cf "kubix-${name,,}.jar" -C build .
+            mkdir -p out && mv "kubix-${name,,}.jar" out/
+          done
+          ls -la out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kubix-pnx-plugins
+          path: out/*.jar
